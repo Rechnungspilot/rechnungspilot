@@ -2,6 +2,7 @@
 
 namespace App;
 
+use App\Banks\Account;
 use App\Company;
 use App\Traits\HasCompany;
 use App\Traits\HasTags;
@@ -44,6 +45,11 @@ class Transaction extends Model
     public function setAmountAttribute($value)
     {
         $this->attributes['amount'] = str_replace(',', '.', $value);
+    }
+
+    public function account()
+    {
+        return $this->belongsTo(Account::class);
     }
 
     public function transactionable()

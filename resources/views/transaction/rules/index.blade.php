@@ -16,7 +16,7 @@
         <p>Es sind noch keine Buchungsregeln angelegt.</p>
     @else
         <div class="table-responsive">
-            <table class="table table-striped bg-white">
+            <table class="table table-striped bg-white" style="table-layout: auto">
                 <thead>
                     <tr>
                         <th scope="col">Name</th>
@@ -26,20 +26,21 @@
                         <th scope="col">Artikel</th>
                         <th scope="col">Status</th>
                         <th scope="col">Zuletzt ausgeführt</th>
-                        <th scope="col" class="text-right">Aktion</th>
+                        <th scope="col" class="text-right" style="width: 1%">Aktion</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($rules as $rule)
                         <tr>
-                            <th scope="row">{{ $rule->name }}</th>
-                            <td>{{ $rule->counterparty_iban }}</td>
-                            <td>{{ $directions[$rule->direction] ?? $rule->direction }}</td>
-                            <td>{{ $rule->contact->name }}</td>
-                            <td>{{ $rule->item->name }}</td>
-                            <td>{{ $rule->is_active ? 'Aktiv' : 'Inaktiv' }}</td>
-                            <td>{{ $rule->last_executed_at?->format('d.m.Y H:i') ?? '–' }}</td>
-                            <td class="text-right text-nowrap">
+                            <th scope="row" class="align-middle">{{ $rule->name }}</th>
+                            <td class="align-middle text-nowrap">{{ $rule->counterparty_iban }}</td>
+                            <td class="align-middle">{{ $directions[$rule->direction] ?? $rule->direction }}</td>
+                            <td class="align-middle">{{ $rule->contact->name }}</td>
+                            <td class="align-middle">{{ $rule->item->name }}</td>
+                            <td class="align-middle">{{ $rule->is_active ? 'Aktiv' : 'Inaktiv' }}</td>
+                            <td class="align-middle">{{ $rule->last_executed_at?->format('d.m.Y H:i') ?? '–' }}</td>
+                            <td class="align-middle text-right text-nowrap">
+                                <a href="{{ route('transactions.rules.show', $rule) }}" class="btn btn-outline-secondary btn-sm">Treffer anzeigen</a>
                                 <a href="{{ route('transactions.rules.edit', $rule) }}" class="btn btn-secondary btn-sm">Bearbeiten</a>
                                 <form action="{{ route('transactions.rules.destroy', $rule) }}" method="POST" class="d-inline"
                                     onsubmit="return confirm('Buchungsregel wirklich löschen?')">

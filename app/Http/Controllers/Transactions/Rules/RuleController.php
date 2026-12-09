@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Transactions\Rules;
 use App\Contacts\Contact;
 use App\Http\Controllers\Controller;
 use App\Item;
+use App\Transactions\Rules\Preview;
 use App\Transactions\Rules\Rule;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
@@ -36,6 +37,16 @@ class RuleController extends Controller
         $this->save($request, $rule);
 
         return redirect()->route('transactions.rules.index')->with('status', 'Buchungsregel angelegt.');
+    }
+
+    public function show(Request $request, Rule $rule, Preview $preview)
+    {
+        abort_unless((int) $rule->company_id === (int) $request->user()->company_id, 404);
+
+        return view('transaction.rules.show', [
+            'rule' => $rule,
+            'matches' => $preview->forRule($rule),
+        ]);
     }
 
     public function edit(Request $request, Rule $rule)
