@@ -51,6 +51,15 @@ class IngestCommand extends Command
             $result['conflicts'],
         ));
 
-        return $result['conflicts'] > 0 ? self::FAILURE : self::SUCCESS;
+        $rules = $result['rules'];
+        $this->line(sprintf(
+            'Buchungsregeln: %d Ausgaben angelegt, %d Zahlungen zugeordnet, %d offen, %d fehlgeschlagen.',
+            $rules['expenses_created'],
+            $rules['payments_assigned'],
+            $rules['open'],
+            $rules['failed'],
+        ));
+
+        return $result['conflicts'] > 0 || $rules['failed'] > 0 ? self::FAILURE : self::SUCCESS;
     }
 }

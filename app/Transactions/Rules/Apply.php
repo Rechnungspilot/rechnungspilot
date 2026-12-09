@@ -17,7 +17,7 @@ class Apply
     {
     }
 
-    public function handle(Rule $rule, Transaction $transaction): string
+    public function handle(Rule $rule, Transaction $transaction): Outcome
     {
         return DB::transaction(function () use ($rule, $transaction) {
             $rule = Rule::whereKey($rule->id)->lockForUpdate()->firstOrFail();
@@ -35,18 +35,12 @@ class Apply
             $receipts = $assigned ? collect() : $this->lockOpenReceipts($rule, $transaction);
             $decision = Decision::forBooking($transaction, $receipts, $assigned);
 
-            if ($decision->outcome === Outcome::Assigned) {
-                return 'Diese Buchung ist bereits einem Beleg zugeordnet.';
+            if ($decision->receipt === null && $decision->outcome !== Outcome::CreateExpense) {
+                return $decision->outcome;
             }
 
             $amount = $transaction->amount / 100;
-            $receipt = match ($decision->outcome) {
-                Outcome::AssignPayment => $decision->receipt,
-                Outcome::CreateExpense => $this->createExpense($rule, $transaction, $amount),
-                default => throw ValidationException::withMessages([
-                    'transaction' => $decision->label($transaction->type).'.',
-                ]),
-            };
+            $receipt = $decision->receipt ?? $this->createExpense($rule, $transaction, $amount);
 
             (new Payment())->associate($receipt, [
                 'transaction_id' => $transaction->id,
@@ -61,9 +55,7 @@ class Apply
             $rule->last_executed_at = now();
             $rule->save();
 
-            return $decision->outcome === Outcome::CreateExpense
-                ? 'Bezahlte Ausgabe angelegt.'
-                : 'Zahlung dem vorhandenen Beleg zugeordnet.';
+            return $decision->outcome;
         });
     }
 

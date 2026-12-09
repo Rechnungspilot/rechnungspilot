@@ -17,7 +17,7 @@ class Matcher
             && $rule->counterparty_iban === $this->counterpartyIban($transaction);
     }
 
-    private function counterpartyIban(Transaction $transaction): ?string
+    public function counterpartyIban(Transaction $transaction): ?string
     {
         if ($transaction->source_provider === Source::TradeRepublic->value
             && $transaction->source_type === 'TRANSFER_DIRECT_DEBIT_INBOUND') {

@@ -40,8 +40,12 @@
                 </fieldset>
             </form>
             <div v-if="importError" class="alert alert-danger" role="alert">{{ importError }}</div>
-            <div v-if="importResult" class="alert" :class="importResult.conflicts ? 'alert-warning' : 'alert-success'" role="status">
+            <div v-if="importResult" class="alert" :class="importHasWarnings ? 'alert-warning' : 'alert-success'" role="status">
                 {{ importResult.created }} neu, {{ importResult.known }} bereits bekannt, {{ importResult.conflicts }} widersprüchlich.
+                <div v-if="importResult.rules">
+                    {{ importResult.rules.expenses_created }} Ausgaben angelegt, {{ importResult.rules.payments_assigned }} Zahlungen zugeordnet,
+                    {{ importResult.rules.open }} Regeltreffer offen, {{ importResult.rules.failed }} fehlgeschlagen.
+                </div>
             </div>
         </div>
         <br />
@@ -116,6 +120,14 @@
         ],
 
         computed: {
+            importHasWarnings() {
+                if (!this.importResult) {
+                    return false;
+                }
+
+                const { conflicts, rules } = this.importResult;
+                return Boolean(conflicts || (rules && (rules.open || rules.failed)));
+            },
             accountsById() {
                 return Object.fromEntries(this.accounts.map(account => [account.id, account]));
             },

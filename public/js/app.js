@@ -9799,6 +9799,15 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   },
   props: ['accounts', 'tags', 'importSources', 'importUrl'],
   computed: {
+    importHasWarnings: function importHasWarnings() {
+      if (!this.importResult) {
+        return false;
+      }
+      var _this$importResult = this.importResult,
+        conflicts = _this$importResult.conflicts,
+        rules = _this$importResult.rules;
+      return Boolean(conflicts || rules && (rules.open || rules.failed));
+    },
     accountsById: function accountsById() {
       return Object.fromEntries(this.accounts.map(function (account) {
         return [account.id, account];
@@ -25366,11 +25375,11 @@ var render = function render() {
     }
   }, [_vm._v(_vm._s(_vm.importError))]) : _vm._e(), _vm._v(" "), _vm.importResult ? _c("div", {
     staticClass: "alert",
-    "class": _vm.importResult.conflicts ? "alert-warning" : "alert-success",
+    "class": _vm.importHasWarnings ? "alert-warning" : "alert-success",
     attrs: {
       role: "status"
     }
-  }, [_vm._v("\n            " + _vm._s(_vm.importResult.created) + " neu, " + _vm._s(_vm.importResult.known) + " bereits bekannt, " + _vm._s(_vm.importResult.conflicts) + " widersprüchlich.\n        ")]) : _vm._e()]), _vm._v(" "), _c("br"), _vm._v(" "), _vm.cashFlow ? _c("cash-flow", {
+  }, [_vm._v("\n            " + _vm._s(_vm.importResult.created) + " neu, " + _vm._s(_vm.importResult.known) + " bereits bekannt, " + _vm._s(_vm.importResult.conflicts) + " widersprüchlich.\n            "), _vm.importResult.rules ? _c("div", [_vm._v("\n                " + _vm._s(_vm.importResult.rules.expenses_created) + " Ausgaben angelegt, " + _vm._s(_vm.importResult.rules.payments_assigned) + " Zahlungen zugeordnet,\n                " + _vm._s(_vm.importResult.rules.open) + " Regeltreffer offen, " + _vm._s(_vm.importResult.rules.failed) + " fehlgeschlagen.\n            ")]) : _vm._e()]) : _vm._e()]), _vm._v(" "), _c("br"), _vm._v(" "), _vm.cashFlow ? _c("cash-flow", {
     key: _vm.cashFlowAccount,
     attrs: {
       flow: _vm.cashFlow
