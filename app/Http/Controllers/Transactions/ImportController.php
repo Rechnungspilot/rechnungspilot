@@ -17,7 +17,7 @@ class ImportController extends Controller
     {
         $data = $request->validate([
             'account_id' => 'required|integer',
-            'provider' => ['required', Rule::enum(Source::class)],
+            'provider' => ['required', Rule::in(array_keys(self::options()))],
             'statement' => 'required|file|max:10240|extensions:csv',
         ]);
 
@@ -42,11 +42,6 @@ class ImportController extends Controller
 
     public static function options(): array
     {
-        $options = [];
-        foreach (Source::cases() as $source) {
-            $options[$source->value] = $source->label();
-        }
-
-        return $options;
+        return [Source::TradeRepublic->value => Source::TradeRepublic->label()];
     }
 }

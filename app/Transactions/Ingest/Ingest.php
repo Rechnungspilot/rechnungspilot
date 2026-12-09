@@ -10,7 +10,7 @@ class Ingest
 {
     private ?Account $account = null;
     private ?Source $source = null;
-    private string $path;
+    private ?string $path = null;
 
     public function __construct(
         private IngestManager $manager,
@@ -30,7 +30,7 @@ class Ingest
         return $this;
     }
 
-    public function source(Source $source, string $path): self
+    public function source(Source $source, ?string $path = null): self
     {
         $this->source = $source;
         $this->path = $path;

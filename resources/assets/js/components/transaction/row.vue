@@ -1,6 +1,7 @@
 <template>
     <tr>
         <td class="align-middle">{{ date }}</td>
+        <td class="align-middle">{{ accountName || '–' }}</td>
         <td class="align-middle">{{ item.name }}</td>
         <td class="align-middle" v-if="item.payments.length > 0">
             <div v-for="payment in item.payments">
@@ -25,7 +26,7 @@
 
     export default {
 
-        props: [ 'item', 'uri', 'companies' ],
+        props: [ 'item', 'uri', 'companies', 'accountName' ],
 
         data () {
             return {

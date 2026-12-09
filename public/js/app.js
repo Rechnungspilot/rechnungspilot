@@ -3553,12 +3553,7 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
-  props: ['options'],
-  data: function data() {
-    return {
-      value: this.options.length ? this.options[0].id : 0
-    };
-  }
+  props: ['options', 'value']
 });
 
 /***/ }),
@@ -9731,7 +9726,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
 
 /* harmony default export */ __webpack_exports__["default"] = ({
-  props: ['item', 'uri', 'companies'],
+  props: ['item', 'uri', 'companies', 'accountName'],
   data: function data() {
     return {
       id: this.item.id,
@@ -9799,12 +9794,13 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
   },
   props: ['accounts', 'tags', 'importSources', 'importUrl'],
   computed: {
+    accountsById: function accountsById() {
+      return Object.fromEntries(this.accounts.map(function (account) {
+        return [account.id, account];
+      }));
+    },
     currentAccount: function currentAccount() {
-      var _this = this;
-      var index = Object.keys(this.accounts).find(function (key) {
-        return _this.accounts[key]['id'] === _this.filter.accountId;
-      });
-      return this.accounts[index];
+      return this.accountsById[this.filter.accountId];
     },
     hasBank: function hasBank() {
       return Boolean(this.currentAccount && this.currentAccount.bank_company_id > 0);
@@ -9870,52 +9866,52 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
       this.importFileName = file ? file.name : '';
     },
     importTransactions: function importTransactions() {
-      var _this2 = this;
+      var _this = this;
       return _asyncToGenerator( /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
         var input, file, data, response, errors;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) switch (_context.prev = _context.next) {
             case 0:
-              input = _this2.$refs.importFile;
+              input = _this.$refs.importFile;
               file = input && input.files[0];
-              if (!(!file || _this2.isImporting)) {
+              if (!(!file || _this.isImporting)) {
                 _context.next = 4;
                 break;
               }
               return _context.abrupt("return");
             case 4:
               data = new FormData();
-              data.append('account_id', _this2.filter.accountId);
-              data.append('provider', _this2.importProvider);
+              data.append('account_id', _this.filter.accountId);
+              data.append('provider', _this.importProvider);
               data.append('statement', file);
-              _this2.isImporting = true;
-              _this2.importError = '';
-              _this2.importResult = null;
+              _this.isImporting = true;
+              _this.importError = '';
+              _this.importResult = null;
               _context.prev = 11;
               _context.next = 14;
-              return axios.post(_this2.importUrl, data, {
+              return axios.post(_this.importUrl, data, {
                 headers: {
                   Accept: 'application/json'
                 }
               });
             case 14:
               response = _context.sent;
-              _this2.importResult = response.data;
+              _this.importResult = response.data;
               input.value = '';
-              _this2.importFileName = '';
-              _this2.reloadFirstPage();
+              _this.importFileName = '';
+              _this.reloadFirstPage();
               _context.next = 25;
               break;
             case 21:
               _context.prev = 21;
               _context.t0 = _context["catch"](11);
               errors = _context.t0.response && _context.t0.response.data && _context.t0.response.data.errors;
-              _this2.importError = errors ? Object.values(errors).map(function (messages) {
+              _this.importError = errors ? Object.values(errors).map(function (messages) {
                 return messages.join(' ');
               }).join(' ') : 'Der Import konnte nicht abgeschlossen werden.';
             case 25:
               _context.prev = 25;
-              _this2.isImporting = false;
+              _this.isImporting = false;
               return _context.finish(25);
             case 28:
             case "end":
@@ -13919,36 +13915,30 @@ var render = function render() {
       "for": "filter-contact"
     }
   }, [_vm._v("Konten")]), _vm._v(" "), _c("select", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.value,
-      expression: "value"
-    }],
     staticClass: "form-control",
     attrs: {
       id: "filter-contact"
     },
+    domProps: {
+      value: _vm.value
+    },
     on: {
-      change: [function ($event) {
-        var $$selectedVal = Array.prototype.filter.call($event.target.options, function (o) {
-          return o.selected;
-        }).map(function (o) {
-          var val = "_value" in o ? o._value : o.value;
-          return val;
-        });
-        _vm.value = $event.target.multiple ? $$selectedVal : $$selectedVal[0];
-      }, function ($event) {
-        return _vm.$emit("input", _vm.value);
-      }]
+      change: function change($event) {
+        _vm.$emit("input", Number($event.target.value));
+      }
     }
-  }, _vm._l(_vm.options, function (option, key) {
+  }, [_c("option", {
+    domProps: {
+      value: 0
+    }
+  }, [_vm._v("Alle Konten")]), _vm._v(" "), _vm._l(_vm.options, function (option) {
     return _c("option", {
+      key: option.id,
       domProps: {
         value: option.id
       }
     }, [_vm._v(_vm._s(option.name))]);
-  }), 0)])]);
+  })], 2)])]);
 };
 var staticRenderFns = [];
 render._withStripped = true;
@@ -25134,6 +25124,8 @@ var render = function render() {
     staticClass: "align-middle"
   }, [_vm._v(_vm._s(_vm.date))]), _vm._v(" "), _c("td", {
     staticClass: "align-middle"
+  }, [_vm._v(_vm._s(_vm.accountName || "–"))]), _vm._v(" "), _c("td", {
+    staticClass: "align-middle"
   }, [_vm._v(_vm._s(_vm.item.name))]), _vm._v(" "), _vm.item.payments.length > 0 ? _c("td", {
     staticClass: "align-middle"
   }, _vm._l(_vm.item.payments, function (payment) {
@@ -25393,6 +25385,7 @@ var render = function render() {
       key: item.id,
       attrs: {
         item: item,
+        "account-name": _vm.accountsById[item.account_id] && _vm.accountsById[item.account_id].name,
         uri: _vm.uri
       },
       on: {
@@ -25491,15 +25484,19 @@ var staticRenderFns = [function () {
     }
   }, [_vm._v("Datum")]), _vm._v(" "), _c("th", {
     attrs: {
-      width: "25%"
+      width: "15%"
+    }
+  }, [_vm._v("Konto")]), _vm._v(" "), _c("th", {
+    attrs: {
+      width: "20%"
     }
   }, [_vm._v("Sender/Empfänger")]), _vm._v(" "), _c("th", {
     attrs: {
-      width: "30%"
+      width: "25%"
     }
   }, [_vm._v("Verwendungszweck")]), _vm._v(" "), _c("th", {
     attrs: {
-      width: "15%"
+      width: "10%"
     }
   }, [_vm._v("Kategorien")]), _vm._v(" "), _c("th", {
     attrs: {

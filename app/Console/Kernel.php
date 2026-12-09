@@ -4,6 +4,7 @@ namespace App\Console;
 
 use App\Console\Commands\InvoiceOverdue;
 use App\Console\Commands\QuoteExpired;
+use App\Console\Commands\Transactions\Trading212\IngestCommand;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
@@ -32,6 +33,10 @@ class Kernel extends ConsoleKernel
         $schedule->command(InvoiceOverdue::class)->daily();
         $schedule->command(QuoteExpired::class)->daily();
         $schedule->command('abo:createInvoices')->daily();
+        $schedule->command(IngestCommand::class, [325])
+            ->environments(['production'])
+            ->daily()
+            ->withoutOverlapping();
     }
 
     /**

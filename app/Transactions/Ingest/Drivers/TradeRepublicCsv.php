@@ -8,8 +8,12 @@ use SplFileObject;
 
 class TradeRepublicCsv implements TransactionSource
 {
-    public function read(string $path): iterable
+    public function read(?string $path): iterable
     {
+        if ($path === null) {
+            throw new InvalidArgumentException('Für den Trade-Republic-Import wird eine CSV-Datei benötigt.');
+        }
+
         $file = new SplFileObject($path);
         $header = $file->fgetcsv(',', '"', '');
         $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', $header[0] ?? '');

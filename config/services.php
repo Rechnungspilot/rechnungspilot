@@ -40,4 +40,9 @@ return [
         ],
     ],
 
+    'trading212' => [
+        'key' => env('TRADING212_API_KEY'),
+        'secret' => env('TRADING212_API_SECRET'),
+    ],
+
 ];

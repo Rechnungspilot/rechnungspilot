@@ -2,8 +2,9 @@
     <div class="col-md-3">
         <div class="form-group">
             <label for="filter-contact">Konten</label>
-            <select class="form-control" id="filter-contact" v-model="value" @change="$emit('input', value)">
-                <option v-for="(option, key) in options" :value="option.id">{{ option.name }}</option>
+            <select class="form-control" id="filter-contact" :value="value" @change="$emit('input', Number($event.target.value))">
+                <option :value="0">Alle Konten</option>
+                <option v-for="option in options" :key="option.id" :value="option.id">{{ option.name }}</option>
             </select>
         </div>
     </div>
@@ -11,12 +12,6 @@
 
 <script>
     export default {
-        props: [ 'options' ],
-
-        data () {
-            return {
-                value: this.options.length ? this.options[0].id : 0,
-            };
-        },
+        props: ['options', 'value'],
     };
 </script>

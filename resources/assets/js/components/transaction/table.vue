@@ -58,15 +58,16 @@
             <thead>
                 <tr>
                     <th width="10%">Datum</th>
-                    <th width="25%">Sender/Empfänger</th>
-                    <th width="30%">Verwendungszweck</th>
-                    <th width="15%">Kategorien</th>
+                    <th width="15%">Konto</th>
+                    <th width="20%">Sender/Empfänger</th>
+                    <th width="25%">Verwendungszweck</th>
+                    <th width="10%">Kategorien</th>
                     <th width="10%">Betrag</th>
                     <th class="text-right" width="10%">Aktion</th>
                 </tr>
             </thead>
             <tbody>
-                <row v-for="(item, index) in items" :item="item" :key="item.id" :uri="uri" @edit="editTransaction(index, $event)"></row>
+                <row v-for="(item, index) in items" :item="item" :account-name="accountsById[item.account_id] && accountsById[item.account_id].name" :key="item.id" :uri="uri" @edit="editTransaction(index, $event)"></row>
             </tbody>
         </table>
         <div class="alert alert-dark" v-else><center>Keine Buchungen vorhanden</center></div>
@@ -114,9 +115,11 @@
         ],
 
         computed: {
+            accountsById() {
+                return Object.fromEntries(this.accounts.map(account => [account.id, account]));
+            },
             currentAccount() {
-                var index = Object.keys(this.accounts).find(key => this.accounts[key]['id'] === this.filter.accountId);
-                return this.accounts[index];
+                return this.accountsById[this.filter.accountId];
             },
             hasBank() {
                 return Boolean(this.currentAccount && this.currentAccount.bank_company_id > 0);

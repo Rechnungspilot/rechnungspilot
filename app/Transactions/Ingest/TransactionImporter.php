@@ -9,14 +9,16 @@ use Illuminate\Support\Facades\DB;
 
 class TransactionImporter
 {
-    public function import(Account $account, Source $source, TransactionSource $driver, string $path): array
+    public function import(Account $account, Source $source, TransactionSource $driver, ?string $path): array
     {
-        return DB::transaction(function () use ($account, $source, $driver, $path) {
+        $bookings = $driver->read($path);
+
+        return DB::transaction(function () use ($account, $source, $bookings) {
             // Serialize imports into this account, including concurrent upload retries.
             Account::whereKey($account->id)->lockForUpdate()->firstOrFail();
 
             $result = ['created' => 0, 'known' => 0, 'conflicts' => 0];
-            foreach ($driver->read($path) as $booking) {
+            foreach ($bookings as $booking) {
                 $identity = [
                     'source_provider' => $source->value,
                     'external_id' => $booking['external_id'],
