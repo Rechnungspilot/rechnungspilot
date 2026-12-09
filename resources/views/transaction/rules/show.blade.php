@@ -80,25 +80,27 @@
             </table>
         </div>
     @endif
-    <h2 class="h5 mt-4">Erstellte Ausgaben</h2>
-    @if ($createdExpenses->isEmpty())
-        <p>Diese Regel hat noch keine Ausgaben erstellt.</p>
+    <h2 class="h5 mt-4">Belege zur Regel</h2>
+    @if ($receipts->isEmpty())
+        <p>Zu dieser Regel gibt es noch keine Belege.</p>
     @else
         <div class="table-responsive">
             <table class="table table-striped bg-white">
                 <thead>
                     <tr>
                         <th scope="col">Datum</th>
-                        <th scope="col">Ausgabe</th>
+                        <th scope="col">Typ</th>
+                        <th scope="col">Beleg</th>
                         <th scope="col" class="text-right">Betrag</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($createdExpenses as $expense)
+                    @foreach ($receipts as $receipt)
                         <tr>
-                            <td>{{ $expense->date->format('d.m.Y') }}</td>
-                            <td><a href="{{ $expense->path }}">{{ $expense->name }}</a></td>
-                            <td class="text-right">{{ number_format($expense->gross / 100, 2, ',', '.') }} EUR</td>
+                            <td class="align-middle">{{ $receipt->date->format('d.m.Y') }}</td>
+                            <td class="align-middle">{{ $receipt->typeName }}</td>
+                            <td class="align-middle"><a href="{{ $receipt->path }}">{{ $receipt->name ?: 'Beleg öffnen' }}</a></td>
+                            <td class="align-middle text-right">{{ number_format($receipt->gross / 100, 2, ',', '.') }} EUR</td>
                         </tr>
                     @endforeach
                 </tbody>

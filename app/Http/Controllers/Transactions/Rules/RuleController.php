@@ -49,6 +49,13 @@ class RuleController extends Controller
         }
 
         $matches = $preview->forRule($rule);
+        $receipts = $matches
+            ->flatMap(fn ($match) => $match['transaction']->payments->pluck('receipt'))
+            ->filter()
+            ->merge($rule->createdExpenses()->get())
+            ->unique('id')
+            ->sortByDesc(fn ($receipt) => [$receipt->date->toDateString(), $receipt->id]);
+
         $matches = match ($filter) {
             'open' => $matches->filter(fn ($match) => $match['transaction']->payments->isEmpty()),
             'assigned' => $matches->filter(fn ($match) => $match['transaction']->payments->isNotEmpty()),
@@ -59,7 +66,7 @@ class RuleController extends Controller
             'rule' => $rule,
             'matches' => $matches,
             'filter' => $filter,
-            'createdExpenses' => $rule->createdExpenses()->orderByDesc('date')->orderByDesc('id')->get(),
+            'receipts' => $receipts,
         ]);
     }
 
