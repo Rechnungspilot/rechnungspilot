@@ -32,8 +32,8 @@ class Company extends Pivot
         'last_import_at_formatted',
     ];
 
-    protected $dates = [
-        'last_import_at',
+    protected $casts = [
+        'last_import_at' => 'datetime',
     ];
 
     protected $fillable = [
