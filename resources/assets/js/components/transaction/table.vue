@@ -45,6 +45,7 @@
             </div>
         </div>
         <br />
+        <cash-flow v-if="cashFlow" :key="cashFlowAccount" :flow="cashFlow"></cash-flow>
         <div v-if="isLoading" class="p-5">
             <center>
                 <span style="font-size: 48px;">
@@ -87,6 +88,7 @@
 </template>
 
 <script>
+    import cashFlow from "./cash-flow.vue";
     import row from "./row.vue";
     import edit from "./edit.vue";
     import filterAccount from "../filter/account.vue";
@@ -96,6 +98,7 @@
     export default {
 
         components: {
+            cashFlow,
             row,
             edit,
             filterAccount,
@@ -124,6 +127,9 @@
             return {
                 uri: '/buchungen',
                 items: [],
+                cashFlow: null,
+                cashFlowAccount: null,
+                requestId: 0,
                 isLoading: true,
                 isImporting: false,
                 importProvider: Object.keys(this.importSources)[0],
@@ -218,9 +224,23 @@
             },
             fetch() {
                 var component = this;
+                const requestId = ++component.requestId;
+                const accountId = component.filter.accountId;
                 component.isLoading = true;
-                axios.get(this.uri + '?searchtext=' + component.searchtext + '&page=' + component.page + '&account_id=' + component.filter.accountId + '&tags=' + component.filter.tags)
+                if (component.cashFlowAccount !== accountId) component.cashFlow = null;
+                axios.get(this.uri, { params: {
+                    searchtext: component.searchtext,
+                    page: component.page,
+                    account_id: accountId,
+                    tags: component.filter.tags.join(','),
+                    include_cash_flow: 1,
+                } })
                     .then(function (response) {
+                        if (requestId !== component.requestId) return;
+                        if (JSON.stringify(component.cashFlow) !== JSON.stringify(response.data.cash_flow)) {
+                            component.cashFlow = response.data.cash_flow;
+                        }
+                        component.cashFlowAccount = accountId;
                         component.items = response.data.data;
                         component.page = response.data.current_page;
                         component.paginate.nextPageUrl = response.data.next_page_url;
@@ -229,6 +249,7 @@
                         component.isLoading = false;
                     })
                     .catch(function (error) {
+                        if (requestId === component.requestId) component.isLoading = false;
                         console.log(error);
                     });
             },
@@ -251,6 +272,7 @@
             updated(transaction) {
                 Vue.set(this.items, this.edit.index, transaction)
                 $('#transaction-edit').modal('hide');
+                this.fetch();
             },
             sync() {
                 var component = this;

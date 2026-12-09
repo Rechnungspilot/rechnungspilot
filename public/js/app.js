@@ -9181,6 +9181,298 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/assets/js/components/transaction/cash-flow.vue?vue&type=script&lang=js":
+/*!**************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/assets/js/components/transaction/cash-flow.vue?vue&type=script&lang=js ***!
+  \**************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var highcharts__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! highcharts */ "./node_modules/highcharts/highcharts.js");
+/* harmony import */ var highcharts__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(highcharts__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var highcharts_modules_stock__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! highcharts/modules/stock */ "./node_modules/highcharts/modules/stock.js");
+/* harmony import */ var highcharts_modules_stock__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(highcharts_modules_stock__WEBPACK_IMPORTED_MODULE_1__);
+function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) arr2[i] = arr[i]; return arr2; }
+function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t["return"] && (u = t["return"](), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
+
+
+var monthFormat = new Intl.DateTimeFormat('de-DE', {
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC'
+});
+var euro = new Intl.NumberFormat('de-DE', {
+  style: 'currency',
+  currency: 'EUR'
+});
+var timestamp = function timestamp(month) {
+  return Date.parse(month + '-01T00:00:00Z');
+};
+var chartPadding = 12 * 24 * 60 * 60 * 1000;
+var averageLines = [{
+  key: 'inflow',
+  label: 'Ø Zuflüsse',
+  color: '#237db2',
+  sign: 1
+}, {
+  key: 'outflow',
+  label: 'Ø Abflüsse',
+  color: '#6750a4',
+  sign: -1
+}];
+if (!highcharts__WEBPACK_IMPORTED_MODULE_0___default.a.stockChart) {
+  highcharts_modules_stock__WEBPACK_IMPORTED_MODULE_1___default()(highcharts__WEBPACK_IMPORTED_MODULE_0___default.a);
+}
+/* harmony default export */ __webpack_exports__["default"] = ({
+  props: ['flow'],
+  data: function data() {
+    return {
+      range: null
+    };
+  },
+  computed: {
+    current: function current() {
+      var _this = this;
+      return this.flow.months.find(function (month) {
+        return month.month === _this.flow.current_month;
+      });
+    },
+    selected: function selected() {
+      var _this2 = this;
+      if (!this.range) return [];
+      return this.flow.months.filter(function (month) {
+        var time = timestamp(month.month);
+        return time >= _this2.range.min && time <= _this2.range.max;
+      });
+    },
+    period: function period() {
+      var count = this.selected.length;
+      if (!count) return 'Kein Monat ausgewählt.';
+      var first = monthFormat.format(timestamp(this.selected[0].month));
+      var last = monthFormat.format(timestamp(this.selected[count - 1].month));
+      return count === 1 ? first : first + ' – ' + last + ' · ' + count + ' Monate';
+    },
+    totals: function totals() {
+      var _this3 = this;
+      var sum = this.selected.reduce(function (total, month) {
+        return {
+          inflow: total.inflow + month.inflow,
+          outflow: total.outflow + month.outflow,
+          dividends: total.dividends + month.dividends
+        };
+      }, {
+        inflow: 0,
+        outflow: 0,
+        dividends: 0
+      });
+      var rows = [['Zuflüsse', sum.inflow], ['Davon Dividenden (netto)', sum.dividends], ['Abflüsse', sum.outflow], ['Bilanz', sum.inflow - sum.outflow]];
+      return rows.map(function (_ref) {
+        var _ref2 = _slicedToArray(_ref, 2),
+          label = _ref2[0],
+          amount = _ref2[1];
+        return {
+          label: label,
+          amount: amount,
+          average: _this3.selected.length ? amount / _this3.selected.length : null
+        };
+      });
+    }
+  },
+  mounted: function mounted() {
+    this.renderChart();
+  },
+  beforeDestroy: function beforeDestroy() {
+    if (this.chart) this.chart.destroy();
+  },
+  watch: {
+    flow: function flow() {
+      this.$nextTick(this.renderChart);
+    }
+  },
+  methods: {
+    money: function money(cents) {
+      return cents === null ? '–' : euro.format(cents / 100);
+    },
+    showRange: function showRange(min, max) {
+      var _this4 = this;
+      this.range = {
+        min: min,
+        max: max
+      };
+      if (!this.chart) return;
+      var axis = this.chart.yAxis[0];
+      averageLines.forEach(function (series) {
+        axis.removePlotLine(series.key);
+        if (!_this4.selected.length) return;
+        var average = _this4.selected.reduce(function (sum, month) {
+          return sum + month[series.key];
+        }, 0) / _this4.selected.length;
+        axis.addPlotLine({
+          id: series.key,
+          value: series.sign * average / 100,
+          color: series.color,
+          dashStyle: 'Dash',
+          width: 1,
+          zIndex: 4,
+          label: {
+            text: series.label
+          }
+        });
+      });
+    },
+    renderChart: function renderChart() {
+      var _this5 = this;
+      if (this.chart) this.chart.destroy();
+      this.chart = null;
+      if (!this.flow.months.length) return;
+      var complete = this.flow.months.filter(function (month) {
+        return month.month >= _this5.flow.default_from && month.month < _this5.flow.current_month;
+      });
+      var initial = complete.length ? complete : this.flow.months.slice(-1);
+      var min = timestamp(initial[0].month) - chartPadding;
+      var max = timestamp(initial[initial.length - 1].month) + chartPadding;
+      var points = function points(value) {
+        return _this5.flow.months.map(function (month) {
+          return [timestamp(month.month), value(month) / 100];
+        });
+      };
+      var component = this;
+      this.chart = highcharts__WEBPACK_IMPORTED_MODULE_0___default.a.stockChart(this.$refs.chart, {
+        chart: {
+          height: 360,
+          style: {
+            fontFamily: 'inherit'
+          },
+          zoomType: 'x'
+        },
+        title: {
+          text: null
+        },
+        rangeSelector: {
+          enabled: false
+        },
+        legend: {
+          enabled: true
+        },
+        xAxis: {
+          ordinal: false,
+          min: min,
+          max: max,
+          minRange: 1,
+          labels: {
+            formatter: function formatter() {
+              return monthFormat.format(this.value);
+            }
+          },
+          events: {
+            afterSetExtremes: function afterSetExtremes(event) {
+              component.showRange(event.min, event.max);
+            }
+          }
+        },
+        yAxis: {
+          opposite: false,
+          title: {
+            text: 'Euro'
+          }
+        },
+        navigator: {
+          height: 38,
+          adaptToUpdatedData: false,
+          xAxis: {
+            ordinal: false
+          },
+          yAxis: {
+            plotLines: [{
+              value: 0,
+              color: '#adb5bd',
+              width: 1,
+              zIndex: 2
+            }]
+          },
+          series: {
+            type: 'column',
+            data: points(function (month) {
+              return month.inflow - month.outflow;
+            }),
+            threshold: 0,
+            color: '#16966b',
+            negativeColor: '#cb5348',
+            dataGrouping: {
+              enabled: false
+            }
+          }
+        },
+        scrollbar: {
+          liveRedraw: false
+        },
+        plotOptions: {
+          series: {
+            dataGrouping: {
+              enabled: false
+            },
+            marker: {
+              enabled: true
+            }
+          }
+        },
+        tooltip: {
+          shared: true,
+          xDateFormat: '%m.%Y',
+          valueDecimals: 2,
+          valueSuffix: ' €'
+        },
+        series: [{
+          name: 'Bilanz',
+          type: 'column',
+          data: points(function (month) {
+            return month.inflow - month.outflow;
+          }),
+          color: '#16966b',
+          negativeColor: '#cb5348',
+          showInNavigator: false
+        }, {
+          name: 'Zuflüsse',
+          type: 'line',
+          data: this.flow.months.map(function (month) {
+            return {
+              x: timestamp(month.month),
+              y: month.inflow / 100,
+              dividendInflow: month.dividend_inflow,
+              otherInflow: month.inflow - month.dividend_inflow
+            };
+          }),
+          color: '#237db2',
+          showInNavigator: false,
+          tooltip: {
+            pointFormatter: function pointFormatter() {
+              return '<span style="color:' + this.color + '">●</span> Zuflüsse: <b>' + euro.format(this.y) + '</b><br/>' + 'Davon Dividenden: <b>' + euro.format(this.options.dividendInflow / 100) + '</b><br/>' + 'Übrige Zuflüsse: <b>' + euro.format(this.options.otherInflow / 100) + '</b><br/>';
+            }
+          }
+        }, {
+          name: 'Abflüsse',
+          type: 'line',
+          data: points(function (month) {
+            return -month.outflow;
+          }),
+          color: '#6750a4',
+          showInNavigator: false
+        }]
+      });
+      var range = this.chart.xAxis[0].getExtremes();
+      this.showRange(range.min, range.max);
+    }
+  }
+});
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/assets/js/components/transaction/company/row.vue?vue&type=script&lang=js":
 /*!****************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/assets/js/components/transaction/company/row.vue?vue&type=script&lang=js ***!
@@ -9480,11 +9772,12 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _row_vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./row.vue */ "./resources/assets/js/components/transaction/row.vue");
-/* harmony import */ var _edit_vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./edit.vue */ "./resources/assets/js/components/transaction/edit.vue");
-/* harmony import */ var _filter_account_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../filter/account.vue */ "./resources/assets/js/components/filter/account.vue");
-/* harmony import */ var _filter_tags_vue__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../filter/tags.vue */ "./resources/assets/js/components/filter/tags.vue");
-/* harmony import */ var _bank_tan_create_vue__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../bank/tan/create.vue */ "./resources/assets/js/components/bank/tan/create.vue");
+/* harmony import */ var _cash_flow_vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./cash-flow.vue */ "./resources/assets/js/components/transaction/cash-flow.vue");
+/* harmony import */ var _row_vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./row.vue */ "./resources/assets/js/components/transaction/row.vue");
+/* harmony import */ var _edit_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./edit.vue */ "./resources/assets/js/components/transaction/edit.vue");
+/* harmony import */ var _filter_account_vue__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../filter/account.vue */ "./resources/assets/js/components/filter/account.vue");
+/* harmony import */ var _filter_tags_vue__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../filter/tags.vue */ "./resources/assets/js/components/filter/tags.vue");
+/* harmony import */ var _bank_tan_create_vue__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../bank/tan/create.vue */ "./resources/assets/js/components/bank/tan/create.vue");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return e; }; var t, e = {}, r = Object.prototype, n = r.hasOwnProperty, o = Object.defineProperty || function (t, e, r) { t[e] = r.value; }, i = "function" == typeof Symbol ? Symbol : {}, a = i.iterator || "@@iterator", c = i.asyncIterator || "@@asyncIterator", u = i.toStringTag || "@@toStringTag"; function define(t, e, r) { return Object.defineProperty(t, e, { value: r, enumerable: !0, configurable: !0, writable: !0 }), t[e]; } try { define({}, ""); } catch (t) { define = function define(t, e, r) { return t[e] = r; }; } function wrap(t, e, r, n) { var i = e && e.prototype instanceof Generator ? e : Generator, a = Object.create(i.prototype), c = new Context(n || []); return o(a, "_invoke", { value: makeInvokeMethod(t, r, c) }), a; } function tryCatch(t, e, r) { try { return { type: "normal", arg: t.call(e, r) }; } catch (t) { return { type: "throw", arg: t }; } } e.wrap = wrap; var h = "suspendedStart", l = "suspendedYield", f = "executing", s = "completed", y = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var p = {}; define(p, a, function () { return this; }); var d = Object.getPrototypeOf, v = d && d(d(values([]))); v && v !== r && n.call(v, a) && (p = v); var g = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(p); function defineIteratorMethods(t) { ["next", "throw", "return"].forEach(function (e) { define(t, e, function (t) { return this._invoke(e, t); }); }); } function AsyncIterator(t, e) { function invoke(r, o, i, a) { var c = tryCatch(t[r], t, o); if ("throw" !== c.type) { var u = c.arg, h = u.value; return h && "object" == _typeof(h) && n.call(h, "__await") ? e.resolve(h.__await).then(function (t) { invoke("next", t, i, a); }, function (t) { invoke("throw", t, i, a); }) : e.resolve(h).then(function (t) { u.value = t, i(u); }, function (t) { return invoke("throw", t, i, a); }); } a(c.arg); } var r; o(this, "_invoke", { value: function value(t, n) { function callInvokeWithMethodAndArg() { return new e(function (e, r) { invoke(t, n, e, r); }); } return r = r ? r.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(e, r, n) { var o = h; return function (i, a) { if (o === f) throw Error("Generator is already running"); if (o === s) { if ("throw" === i) throw a; return { value: t, done: !0 }; } for (n.method = i, n.arg = a;;) { var c = n.delegate; if (c) { var u = maybeInvokeDelegate(c, n); if (u) { if (u === y) continue; return u; } } if ("next" === n.method) n.sent = n._sent = n.arg;else if ("throw" === n.method) { if (o === h) throw o = s, n.arg; n.dispatchException(n.arg); } else "return" === n.method && n.abrupt("return", n.arg); o = f; var p = tryCatch(e, r, n); if ("normal" === p.type) { if (o = n.done ? s : l, p.arg === y) continue; return { value: p.arg, done: n.done }; } "throw" === p.type && (o = s, n.method = "throw", n.arg = p.arg); } }; } function maybeInvokeDelegate(e, r) { var n = r.method, o = e.iterator[n]; if (o === t) return r.delegate = null, "throw" === n && e.iterator["return"] && (r.method = "return", r.arg = t, maybeInvokeDelegate(e, r), "throw" === r.method) || "return" !== n && (r.method = "throw", r.arg = new TypeError("The iterator does not provide a '" + n + "' method")), y; var i = tryCatch(o, e.iterator, r.arg); if ("throw" === i.type) return r.method = "throw", r.arg = i.arg, r.delegate = null, y; var a = i.arg; return a ? a.done ? (r[e.resultName] = a.value, r.next = e.nextLoc, "return" !== r.method && (r.method = "next", r.arg = t), r.delegate = null, y) : a : (r.method = "throw", r.arg = new TypeError("iterator result is not an object"), r.delegate = null, y); } function pushTryEntry(t) { var e = { tryLoc: t[0] }; 1 in t && (e.catchLoc = t[1]), 2 in t && (e.finallyLoc = t[2], e.afterLoc = t[3]), this.tryEntries.push(e); } function resetTryEntry(t) { var e = t.completion || {}; e.type = "normal", delete e.arg, t.completion = e; } function Context(t) { this.tryEntries = [{ tryLoc: "root" }], t.forEach(pushTryEntry, this), this.reset(!0); } function values(e) { if (e || "" === e) { var r = e[a]; if (r) return r.call(e); if ("function" == typeof e.next) return e; if (!isNaN(e.length)) { var o = -1, i = function next() { for (; ++o < e.length;) if (n.call(e, o)) return next.value = e[o], next.done = !1, next; return next.value = t, next.done = !0, next; }; return i.next = i; } } throw new TypeError(_typeof(e) + " is not iterable"); } return GeneratorFunction.prototype = GeneratorFunctionPrototype, o(g, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), o(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, u, "GeneratorFunction"), e.isGeneratorFunction = function (t) { var e = "function" == typeof t && t.constructor; return !!e && (e === GeneratorFunction || "GeneratorFunction" === (e.displayName || e.name)); }, e.mark = function (t) { return Object.setPrototypeOf ? Object.setPrototypeOf(t, GeneratorFunctionPrototype) : (t.__proto__ = GeneratorFunctionPrototype, define(t, u, "GeneratorFunction")), t.prototype = Object.create(g), t; }, e.awrap = function (t) { return { __await: t }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, c, function () { return this; }), e.AsyncIterator = AsyncIterator, e.async = function (t, r, n, o, i) { void 0 === i && (i = Promise); var a = new AsyncIterator(wrap(t, r, n, o), i); return e.isGeneratorFunction(r) ? a : a.next().then(function (t) { return t.done ? t.value : a.next(); }); }, defineIteratorMethods(g), define(g, u, "Generator"), define(g, a, function () { return this; }), define(g, "toString", function () { return "[object Generator]"; }), e.keys = function (t) { var e = Object(t), r = []; for (var n in e) r.push(n); return r.reverse(), function next() { for (; r.length;) { var t = r.pop(); if (t in e) return next.value = t, next.done = !1, next; } return next.done = !0, next; }; }, e.values = values, Context.prototype = { constructor: Context, reset: function reset(e) { if (this.prev = 0, this.next = 0, this.sent = this._sent = t, this.done = !1, this.delegate = null, this.method = "next", this.arg = t, this.tryEntries.forEach(resetTryEntry), !e) for (var r in this) "t" === r.charAt(0) && n.call(this, r) && !isNaN(+r.slice(1)) && (this[r] = t); }, stop: function stop() { this.done = !0; var t = this.tryEntries[0].completion; if ("throw" === t.type) throw t.arg; return this.rval; }, dispatchException: function dispatchException(e) { if (this.done) throw e; var r = this; function handle(n, o) { return a.type = "throw", a.arg = e, r.next = n, o && (r.method = "next", r.arg = t), !!o; } for (var o = this.tryEntries.length - 1; o >= 0; --o) { var i = this.tryEntries[o], a = i.completion; if ("root" === i.tryLoc) return handle("end"); if (i.tryLoc <= this.prev) { var c = n.call(i, "catchLoc"), u = n.call(i, "finallyLoc"); if (c && u) { if (this.prev < i.catchLoc) return handle(i.catchLoc, !0); if (this.prev < i.finallyLoc) return handle(i.finallyLoc); } else if (c) { if (this.prev < i.catchLoc) return handle(i.catchLoc, !0); } else { if (!u) throw Error("try statement without catch or finally"); if (this.prev < i.finallyLoc) return handle(i.finallyLoc); } } } }, abrupt: function abrupt(t, e) { for (var r = this.tryEntries.length - 1; r >= 0; --r) { var o = this.tryEntries[r]; if (o.tryLoc <= this.prev && n.call(o, "finallyLoc") && this.prev < o.finallyLoc) { var i = o; break; } } i && ("break" === t || "continue" === t) && i.tryLoc <= e && e <= i.finallyLoc && (i = null); var a = i ? i.completion : {}; return a.type = t, a.arg = e, i ? (this.method = "next", this.next = i.finallyLoc, y) : this.complete(a); }, complete: function complete(t, e) { if ("throw" === t.type) throw t.arg; return "break" === t.type || "continue" === t.type ? this.next = t.arg : "return" === t.type ? (this.rval = this.arg = t.arg, this.method = "return", this.next = "end") : "normal" === t.type && e && (this.next = e), y; }, finish: function finish(t) { for (var e = this.tryEntries.length - 1; e >= 0; --e) { var r = this.tryEntries[e]; if (r.finallyLoc === t) return this.complete(r.completion, r.afterLoc), resetTryEntry(r), y; } }, "catch": function _catch(t) { for (var e = this.tryEntries.length - 1; e >= 0; --e) { var r = this.tryEntries[e]; if (r.tryLoc === t) { var n = r.completion; if ("throw" === n.type) { var o = n.arg; resetTryEntry(r); } return o; } } throw Error("illegal catch attempt"); }, delegateYield: function delegateYield(e, r, n) { return this.delegate = { iterator: values(e), resultName: r, nextLoc: n }, "next" === this.method && (this.arg = t), y; } }, e; }
 function asyncGeneratorStep(gen, resolve, reject, _next, _throw, key, arg) { try { var info = gen[key](arg); var value = info.value; } catch (error) { reject(error); return; } if (info.done) { resolve(value); } else { Promise.resolve(value).then(_next, _throw); } }
@@ -9494,13 +9787,15 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
 
 
 
+
 /* harmony default export */ __webpack_exports__["default"] = ({
   components: {
-    row: _row_vue__WEBPACK_IMPORTED_MODULE_0__["default"],
-    edit: _edit_vue__WEBPACK_IMPORTED_MODULE_1__["default"],
-    filterAccount: _filter_account_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
-    filterTags: _filter_tags_vue__WEBPACK_IMPORTED_MODULE_3__["default"],
-    tanCreate: _bank_tan_create_vue__WEBPACK_IMPORTED_MODULE_4__["default"]
+    cashFlow: _cash_flow_vue__WEBPACK_IMPORTED_MODULE_0__["default"],
+    row: _row_vue__WEBPACK_IMPORTED_MODULE_1__["default"],
+    edit: _edit_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
+    filterAccount: _filter_account_vue__WEBPACK_IMPORTED_MODULE_3__["default"],
+    filterTags: _filter_tags_vue__WEBPACK_IMPORTED_MODULE_4__["default"],
+    tanCreate: _bank_tan_create_vue__WEBPACK_IMPORTED_MODULE_5__["default"]
   },
   props: ['accounts', 'tags', 'importSources', 'importUrl'],
   computed: {
@@ -9519,6 +9814,9 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     return {
       uri: '/buchungen',
       items: [],
+      cashFlow: null,
+      cashFlowAccount: null,
+      requestId: 0,
       isLoading: true,
       isImporting: false,
       importProvider: Object.keys(this.importSources)[0],
@@ -9631,8 +9929,24 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     },
     fetch: function fetch() {
       var component = this;
+      var requestId = ++component.requestId;
+      var accountId = component.filter.accountId;
       component.isLoading = true;
-      axios.get(this.uri + '?searchtext=' + component.searchtext + '&page=' + component.page + '&account_id=' + component.filter.accountId + '&tags=' + component.filter.tags).then(function (response) {
+      if (component.cashFlowAccount !== accountId) component.cashFlow = null;
+      axios.get(this.uri, {
+        params: {
+          searchtext: component.searchtext,
+          page: component.page,
+          account_id: accountId,
+          tags: component.filter.tags.join(','),
+          include_cash_flow: 1
+        }
+      }).then(function (response) {
+        if (requestId !== component.requestId) return;
+        if (JSON.stringify(component.cashFlow) !== JSON.stringify(response.data.cash_flow)) {
+          component.cashFlow = response.data.cash_flow;
+        }
+        component.cashFlowAccount = accountId;
         component.items = response.data.data;
         component.page = response.data.current_page;
         component.paginate.nextPageUrl = response.data.next_page_url;
@@ -9640,6 +9954,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         component.paginate.lastPage = response.data.last_page;
         component.isLoading = false;
       })["catch"](function (error) {
+        if (requestId === component.requestId) component.isLoading = false;
         console.log(error);
       });
     },
@@ -9661,6 +9976,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
     updated: function updated(transaction) {
       Vue.set(this.items, this.edit.index, transaction);
       $('#transaction-edit').modal('hide');
+      this.fetch();
     },
     sync: function sync() {
       var component = this;
@@ -24154,6 +24470,80 @@ render._withStripped = true;
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/assets/js/components/transaction/cash-flow.vue?vue&type=template&id=4288ac90":
+/*!************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/assets/js/components/transaction/cash-flow.vue?vue&type=template&id=4288ac90 ***!
+  \************************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("section", {
+    staticClass: "card mb-3"
+  }, [_c("h2", {
+    staticClass: "card-header h6 mb-0"
+  }, [_vm._v("Buchungen im Monatsverlauf")]), _vm._v(" "), _c("div", {
+    staticClass: "card-body"
+  }, [!_vm.flow.months.length ? _c("p", {
+    staticClass: "mb-0 text-muted"
+  }, [_vm._v("Keine Buchungen für die Auswertung vorhanden.")]) : _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-lg-8"
+  }, [_c("div", {
+    ref: "chart"
+  })]), _vm._v(" "), _c("div", {
+    staticClass: "col-lg-4"
+  }, [_c("p", {
+    staticClass: "text-muted"
+  }, [_vm._v(_vm._s(_vm.period))]), _vm._v(" "), _c("table", {
+    staticClass: "table table-sm table-striped"
+  }, [_vm._m(0), _vm._v(" "), _c("tbody", _vm._l(_vm.totals, function (row) {
+    return _c("tr", {
+      key: row.label
+    }, [_c("th", {
+      attrs: {
+        scope: "row"
+      }
+    }, [_vm._v(_vm._s(row.label))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right text-nowrap"
+    }, [_vm._v(_vm._s(_vm.money(row.amount)))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right text-nowrap"
+    }, [_vm._v(_vm._s(_vm.money(row.average)))])]);
+  }), 0)]), _vm._v(" "), _vm.current ? _c("p", {
+    staticClass: "small text-muted mb-0"
+  }, [_vm._v("\n                    Laufender Monat: " + _vm._s(_vm.money(_vm.current.inflow)) + " Zuflüsse, " + _vm._s(_vm.money(_vm.current.outflow)) + " Abflüsse.\n                ")]) : _vm._e()])])])]);
+};
+var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", [_c("tr", [_c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Buchungen")]), _vm._v(" "), _c("th", {
+    staticClass: "text-right",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Gesamt")]), _vm._v(" "), _c("th", {
+    staticClass: "text-right",
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Ø pro Monat")])])]);
+}];
+render._withStripped = true;
+
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/assets/js/components/transaction/company/row.vue?vue&type=template&id=cc17e360":
 /*!**************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/assets/js/components/transaction/company/row.vue?vue&type=template&id=cc17e360 ***!
@@ -24983,7 +25373,12 @@ var render = function render() {
     attrs: {
       role: "status"
     }
-  }, [_vm._v("\n            " + _vm._s(_vm.importResult.created) + " neu, " + _vm._s(_vm.importResult.known) + " bereits bekannt, " + _vm._s(_vm.importResult.conflicts) + " widersprüchlich.\n        ")]) : _vm._e()]), _vm._v(" "), _c("br"), _vm._v(" "), _vm.isLoading ? _c("div", {
+  }, [_vm._v("\n            " + _vm._s(_vm.importResult.created) + " neu, " + _vm._s(_vm.importResult.known) + " bereits bekannt, " + _vm._s(_vm.importResult.conflicts) + " widersprüchlich.\n        ")]) : _vm._e()]), _vm._v(" "), _c("br"), _vm._v(" "), _vm.cashFlow ? _c("cash-flow", {
+    key: _vm.cashFlowAccount,
+    attrs: {
+      flow: _vm.cashFlow
+    }
+  }) : _vm._e(), _vm._v(" "), _vm.isLoading ? _c("div", {
     staticClass: "p-5"
   }, [_c("center", [_c("span", {
     staticStyle: {
@@ -82213,6 +82608,75 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_show_vue_vue_type_template_id_15a4f7da__WEBPACK_IMPORTED_MODULE_0__["render"]; });
 
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_show_vue_vue_type_template_id_15a4f7da__WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
+/***/ "./resources/assets/js/components/transaction/cash-flow.vue":
+/*!******************************************************************!*\
+  !*** ./resources/assets/js/components/transaction/cash-flow.vue ***!
+  \******************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _cash_flow_vue_vue_type_template_id_4288ac90__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./cash-flow.vue?vue&type=template&id=4288ac90 */ "./resources/assets/js/components/transaction/cash-flow.vue?vue&type=template&id=4288ac90");
+/* harmony import */ var _cash_flow_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./cash-flow.vue?vue&type=script&lang=js */ "./resources/assets/js/components/transaction/cash-flow.vue?vue&type=script&lang=js");
+/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+  _cash_flow_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"],
+  _cash_flow_vue_vue_type_template_id_4288ac90__WEBPACK_IMPORTED_MODULE_0__["render"],
+  _cash_flow_vue_vue_type_template_id_4288ac90__WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  null,
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/assets/js/components/transaction/cash-flow.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/assets/js/components/transaction/cash-flow.vue?vue&type=script&lang=js":
+/*!******************************************************************************************!*\
+  !*** ./resources/assets/js/components/transaction/cash-flow.vue?vue&type=script&lang=js ***!
+  \******************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_cash_flow_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./cash-flow.vue?vue&type=script&lang=js */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/assets/js/components/transaction/cash-flow.vue?vue&type=script&lang=js");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_cash_flow_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/assets/js/components/transaction/cash-flow.vue?vue&type=template&id=4288ac90":
+/*!************************************************************************************************!*\
+  !*** ./resources/assets/js/components/transaction/cash-flow.vue?vue&type=template&id=4288ac90 ***!
+  \************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_cash_flow_vue_vue_type_template_id_4288ac90__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../../node_modules/vue-loader/lib??vue-loader-options!./cash-flow.vue?vue&type=template&id=4288ac90 */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/assets/js/components/transaction/cash-flow.vue?vue&type=template&id=4288ac90");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_cash_flow_vue_vue_type_template_id_4288ac90__WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_cash_flow_vue_vue_type_template_id_4288ac90__WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
 
 
 

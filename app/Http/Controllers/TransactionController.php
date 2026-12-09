@@ -7,6 +7,7 @@ use App\Receipts\Receipt;
 use App\Receipts\Statuses\Payment;
 use App\Tag;
 use App\Transaction;
+use App\Transactions\Statistics\MonthlyCashFlow;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -21,14 +22,19 @@ class TransactionController extends Controller
     {
         if ($request->wantsJson())
         {
-            $transactions = Transaction::with(['transactionable', 'tags', 'payments.receipt.contact'])
-                ->account($request->input('account_id') ?? 0)
+            $query = Transaction::query()->account($request->input('account_id') ?? 0)
                 ->company($request->input('company_id') ?? 0)
-                ->withAllTags($request->input('tags'), 'buchungen')
+                ->withAllTags($request->input('tags'), 'buchungen');
+
+            $transactions = (clone $query)->with(['transactionable', 'tags', 'payments.receipt.contact'])
                 ->orderBy('date', 'DESC')
                 ->paginate($request->input('perPage'));
             foreach ($transactions as $key => $transaction) {
                 $transaction->append('tagsString');
+            }
+
+            if ($request->boolean('include_cash_flow')) {
+                return $transactions->toArray() + ['cash_flow' => app(MonthlyCashFlow::class)->summarize($query)];
             }
 
             return $transactions;
