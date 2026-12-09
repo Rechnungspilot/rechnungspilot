@@ -4,9 +4,12 @@ namespace App\Transactions\Rules;
 
 use App\Contacts\Contact;
 use App\Item;
+use App\Receipts\Expense;
 use App\Traits\HasCompany;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Rule extends Model
 {
@@ -41,5 +44,19 @@ class Rule extends Model
     public function item(): BelongsTo
     {
         return $this->belongsTo(Item::class);
+    }
+
+    public function createdExpenses(): HasMany
+    {
+        return $this->hasMany(Expense::class, 'created_by_transaction_rule_id')
+            ->where('company_id', $this->company_id);
+    }
+
+    public function openExpenses(): Builder
+    {
+        return Expense::where('company_id', $this->company_id)
+            ->where('contact_id', $this->contact_id)
+            ->where('outstanding', '>', 0)
+            ->whereHas('items', fn ($query) => $query->where('item_id', $this->item_id));
     }
 }

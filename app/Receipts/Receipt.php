@@ -411,7 +411,7 @@ class Receipt extends Model
                 'description' => $attributes['description'] ?? $item->description,
                 'quantity' => $quantity,
                 'discount' => 0,
-                'tax' => $item->tax,
+                'tax' => $attributes['tax'] ?? $item->tax,
                 'unit_price' => $attributes['unit_price'] ?? $item->unit_price,
             ]);
         }

@@ -43,9 +43,23 @@ class RuleController extends Controller
     {
         abort_unless((int) $rule->company_id === (int) $request->user()->company_id, 404);
 
+        $filter = $request->query('filter');
+        if (!in_array($filter, ['open', 'assigned', 'all'], true)) {
+            $filter = 'open';
+        }
+
+        $matches = $preview->forRule($rule);
+        $matches = match ($filter) {
+            'open' => $matches->filter(fn ($match) => $match['transaction']->payments->isEmpty()),
+            'assigned' => $matches->filter(fn ($match) => $match['transaction']->payments->isNotEmpty()),
+            default => $matches,
+        };
+
         return view('transaction.rules.show', [
             'rule' => $rule,
-            'matches' => $preview->forRule($rule),
+            'matches' => $matches,
+            'filter' => $filter,
+            'createdExpenses' => $rule->createdExpenses()->orderByDesc('date')->orderByDesc('id')->get(),
         ]);
     }
 
@@ -67,6 +81,10 @@ class RuleController extends Controller
     public function destroy(Request $request, Rule $rule)
     {
         abort_unless((int) $rule->company_id === (int) $request->user()->company_id, 404);
+        if ($rule->createdExpenses()->exists()) {
+            return back()->withErrors(['rule' => 'Diese Regel hat bereits Ausgaben erstellt. Sie kann deaktiviert werden.']);
+        }
+
         $rule->delete();
 
         return redirect()->route('transactions.rules.index')->with('status', 'Buchungsregel gelöscht.');

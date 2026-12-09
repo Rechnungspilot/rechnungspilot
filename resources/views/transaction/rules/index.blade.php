@@ -12,6 +12,10 @@
         <div class="alert alert-success" role="status">{{ session('status') }}</div>
     @endif
 
+    @error('rule')
+        <div class="alert alert-danger" role="alert">{{ $message }}</div>
+    @enderror
+
     @if ($rules->isEmpty())
         <p>Es sind noch keine Buchungsregeln angelegt.</p>
     @else
