@@ -24,9 +24,10 @@ class TradeRepublicCsv implements TransactionSource
             throw new InvalidArgumentException('Die Datei hat keinen gültigen Trade-Republic-CSV-Kopf.');
         }
 
+        $line = 1;
         while (!$file->eof()) {
-            $line = $file->key() + 1;
             $values = $file->fgetcsv(',', '"', '');
+            $line++;
             if ($values === false || $values === [null]) {
                 continue;
             }
@@ -36,6 +37,11 @@ class TradeRepublicCsv implements TransactionSource
             }
 
             $row = array_combine($header, $values);
+            if (($row['category'] ?? null) === 'DELIVERY' && $row['type'] === 'FREE_RECEIPT'
+                && $row['amount'] === '' && $row['currency'] === '') {
+                continue;
+            }
+
             $id = trim($row['transaction_id']);
             $date = explode('-', $row['date']);
             if ($id === '' || strlen($id) > 191 || $row['currency'] !== 'EUR'
