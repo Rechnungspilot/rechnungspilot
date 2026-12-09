@@ -9735,6 +9735,11 @@ __webpack_require__.r(__webpack_exports__);
     };
   },
   computed: {
+    linkedPayments: function linkedPayments() {
+      return this.item.payments.filter(function (payment) {
+        return payment.receipt;
+      });
+    },
     date: function date() {
       return moment__WEBPACK_IMPORTED_MODULE_0___default()(this.item.date).format('DD.MM.YYYY');
     },
@@ -9961,7 +9966,7 @@ function _asyncToGenerator(fn) { return function () { var self = this, args = ar
         component.searchTimeout = null;
       }
       component.searchTimeout = setTimeout(function () {
-        component.fetch();
+        component.reloadFirstPage();
       }, 300);
     },
     editTransaction: function editTransaction(index, item) {
@@ -25126,18 +25131,19 @@ var render = function render() {
     staticClass: "align-middle"
   }, [_vm._v(_vm._s(_vm.accountName || "–"))]), _vm._v(" "), _c("td", {
     staticClass: "align-middle"
-  }, [_vm._v(_vm._s(_vm.item.name))]), _vm._v(" "), _vm.item.payments.length > 0 ? _c("td", {
+  }, [_vm._v(_vm._s(_vm.item.name))]), _vm._v(" "), _c("td", {
     staticClass: "align-middle"
-  }, _vm._l(_vm.item.payments, function (payment) {
-    return _c("div", [_c("a", {
-      staticClass: "text-body",
+  }, [_vm._v(_vm._s(_vm.item.reference || _vm.item.text || "–"))]), _vm._v(" "), _c("td", {
+    staticClass: "align-middle"
+  }, [_vm._l(_vm.linkedPayments, function (payment) {
+    return _c("div", {
+      key: payment.id
+    }, [_c("a", {
       attrs: {
         href: payment.receipt.path
       }
-    }, [_vm._v(_vm._s(payment.receipt.name) + " (" + _vm._s((payment.data["amount"] / 100).format(2, ",", ".")) + " €)")])]);
-  }), 0) : _c("td", {
-    staticClass: "align-middle"
-  }, [_vm._v("\n        " + _vm._s(_vm.item.reference) + "\n    ")]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(payment.receipt.name || "Beleg öffnen") + " (" + _vm._s((payment.data["amount"] / 100).format(2, ",", ".")) + " €)")])]);
+  }), _vm._v(" "), !_vm.linkedPayments.length ? _c("span", [_vm._v("–")]) : _vm._e()], 2), _vm._v(" "), _c("td", {
     staticClass: "align-middle"
   }, [_vm._v(_vm._s(_vm.item.tagsString))]), _vm._v(" "), _c("td", {
     staticClass: "align-middle",
@@ -25221,11 +25227,10 @@ var render = function render() {
       value: _vm.searchtext
     },
     on: {
-      keyup: _vm.search,
-      input: function input($event) {
+      input: [function ($event) {
         if ($event.target.composing) return;
         _vm.searchtext = $event.target.value;
-      }
+      }, _vm.search]
     }
   })])]), _vm._v(" "), _c("div", {
     staticClass: "col-auto"
@@ -25484,19 +25489,23 @@ var staticRenderFns = [function () {
     }
   }, [_vm._v("Datum")]), _vm._v(" "), _c("th", {
     attrs: {
-      width: "15%"
+      width: "12%"
     }
   }, [_vm._v("Konto")]), _vm._v(" "), _c("th", {
     attrs: {
-      width: "20%"
+      width: "18%"
     }
   }, [_vm._v("Sender/Empfänger")]), _vm._v(" "), _c("th", {
     attrs: {
-      width: "25%"
+      width: "20%"
     }
   }, [_vm._v("Verwendungszweck")]), _vm._v(" "), _c("th", {
     attrs: {
-      width: "10%"
+      width: "15%"
+    }
+  }, [_vm._v("Beleg")]), _vm._v(" "), _c("th", {
+    attrs: {
+      width: "8%"
     }
   }, [_vm._v("Kategorien")]), _vm._v(" "), _c("th", {
     attrs: {
@@ -25505,7 +25514,7 @@ var staticRenderFns = [function () {
   }, [_vm._v("Betrag")]), _vm._v(" "), _c("th", {
     staticClass: "text-right",
     attrs: {
-      width: "10%"
+      width: "7%"
     }
   }, [_vm._v("Aktion")])])]);
 }];

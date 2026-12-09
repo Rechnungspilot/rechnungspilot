@@ -3,13 +3,12 @@
         <td class="align-middle">{{ date }}</td>
         <td class="align-middle">{{ accountName || '–' }}</td>
         <td class="align-middle">{{ item.name }}</td>
-        <td class="align-middle" v-if="item.payments.length > 0">
-            <div v-for="payment in item.payments">
-                <a :href="payment.receipt.path" class="text-body">{{ payment.receipt.name }} ({{ (payment.data['amount'] / 100).format(2, ',', '.') }} €)</a>
+        <td class="align-middle">{{ item.reference || item.text || '–' }}</td>
+        <td class="align-middle">
+            <div v-for="payment in linkedPayments" :key="payment.id">
+                <a :href="payment.receipt.path">{{ payment.receipt.name || 'Beleg öffnen' }} ({{ (payment.data['amount'] / 100).format(2, ',', '.') }} €)</a>
             </div>
-        </td>
-        <td class="align-middle" v-else>
-            {{ item.reference }}
+            <span v-if="!linkedPayments.length">–</span>
         </td>
         <td class="align-middle">{{ item.tagsString }}</td>
         <td class="align-middle" :class="{'text-danger': item.type == 'debit', 'text-success': item.type == 'credit'}">{{ amount.format(2, ',', '.') }}</td>
@@ -37,6 +36,9 @@
         },
 
         computed: {
+            linkedPayments() {
+                return this.item.payments.filter(payment => payment.receipt);
+            },
             date() {
                 return moment(this.item.date).format('DD.MM.YYYY');
             },

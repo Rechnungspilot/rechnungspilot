@@ -5,7 +5,7 @@
             <div class="row">
                 <div class="col">
                     <div class="form-group" style="margin-bottom: 0;">
-                        <input type="search" class="form-control" v-model="searchtext" @keyup="search" placeholder="suchen..">
+                        <input type="search" class="form-control" v-model="searchtext" @input="search" placeholder="suchen..">
                     </div>
                 </div>
                 <div class="col-auto">
@@ -58,12 +58,13 @@
             <thead>
                 <tr>
                     <th width="10%">Datum</th>
-                    <th width="15%">Konto</th>
-                    <th width="20%">Sender/Empfänger</th>
-                    <th width="25%">Verwendungszweck</th>
-                    <th width="10%">Kategorien</th>
+                    <th width="12%">Konto</th>
+                    <th width="18%">Sender/Empfänger</th>
+                    <th width="20%">Verwendungszweck</th>
+                    <th width="15%">Beleg</th>
+                    <th width="8%">Kategorien</th>
                     <th width="10%">Betrag</th>
-                    <th class="text-right" width="10%">Aktion</th>
+                    <th class="text-right" width="7%">Aktion</th>
                 </tr>
             </thead>
             <tbody>
@@ -264,7 +265,7 @@
                     component.searchTimeout = null;
                 }
                 component.searchTimeout = setTimeout(function () {
-                    component.fetch()
+                    component.reloadFirstPage();
                 }, 300);
             },
             editTransaction(index, item) {

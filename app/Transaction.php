@@ -85,6 +85,27 @@ class Transaction extends Model
 
     }
 
+    public function scopeSearch(Builder $query, string $text): Builder
+    {
+        $text = trim($text);
+        if ($text === '') {
+            return $query;
+        }
+
+        $pattern = '%' . strtr($text, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+
+        return $query->where(function (Builder $query) use ($pattern) {
+            $query->whereRaw("transactions.name LIKE ? ESCAPE '!'", [$pattern])
+                ->orWhereRaw("transactions.reference LIKE ? ESCAPE '!'", [$pattern])
+                ->orWhereRaw("transactions.text LIKE ? ESCAPE '!'", [$pattern])
+                ->orWhereRaw("transactions.iban LIKE ? ESCAPE '!'", [$pattern])
+                ->orWhereHas('payments.receipt', function (Builder $receipt) use ($pattern) {
+                    $receipt->whereColumn('receipts.company_id', 'transactions.company_id')
+                        ->whereRaw("receipts.name LIKE ? ESCAPE '!'", [$pattern]);
+                });
+        });
+    }
+
     public function scopeAccount(Builder $query, int $accountId) : Builder
     {
         if ($accountId == 0)

@@ -26,7 +26,9 @@ class TransactionController extends Controller
                 ->company($request->input('company_id') ?? 0)
                 ->withAllTags($request->input('tags'), 'buchungen');
 
-            $transactions = (clone $query)->with(['transactionable', 'tags', 'payments.receipt.contact'])
+            $search = $request->input('searchtext');
+            $transactions = (clone $query)->search(is_string($search) ? $search : '')
+                ->with(['transactionable', 'tags', 'payments.receipt.contact'])
                 ->orderBy('date', 'DESC')
                 ->paginate($request->input('perPage'));
             foreach ($transactions as $key => $transaction) {
