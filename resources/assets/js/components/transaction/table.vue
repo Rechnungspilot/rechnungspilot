@@ -149,7 +149,7 @@
                     lastPage: 0,
                 },
                 filter: {
-                    accountId: this.accounts.length ? this.accounts[0].id : 0,
+                    accountId: 0,
                     tags: [],
                 },
                 edit: {
