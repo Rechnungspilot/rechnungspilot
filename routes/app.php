@@ -206,6 +206,10 @@ Route::middleware(['auth', 'company.locked'])->group(function () {
         ->middleware('can:viewAny,' . Transaction::class)
         ->name('transactions.index');
 
+    Route::post('buchungen/import', 'Transactions\ImportController@store')
+        ->middleware('can:viewAny,' . Transaction::class)
+        ->name('transactions.import');
+
     Route::put('buchungen/{transaction}', 'TransactionController@update')
         ->middleware('can:update,transaction')
         ->name('transactions.update');

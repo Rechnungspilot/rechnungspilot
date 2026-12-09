@@ -13,14 +13,36 @@
                     <button class="btn btn-outline-secondary" @click="sync" v-show="hasBank"><i class="fas fa-fw fa-sync"></i></button>
                 </div>
             </div>
-            <form v-if="showFilter" id="filter" class="py-3">
-                <div  class="form-row">
-
-                    <filter-account :options="accounts" v-model="filter.accountId" @input="fetch"></filter-account>
-                    <!-- <filter-tags :options="tags" v-model="filter.tags" @input="fetch"></filter-tags> -->
-
-                </div>
+            <form v-show="showFilter" id="filter" class="py-3" @submit.prevent="importTransactions">
+                <fieldset class="form-row align-items-end" :disabled="isImporting">
+                    <filter-account :options="accounts" v-model="filter.accountId" @input="reloadFirstPage"></filter-account>
+                    <template v-if="currentAccount">
+                        <div class="col-md-3 form-group">
+                            <label for="transaction-import-provider">Quelle</label>
+                            <select id="transaction-import-provider" v-model="importProvider" class="form-control" required>
+                                <option v-for="(label, value) in importSources" :key="value" :value="value">{{ label }}</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 form-group">
+                            <label for="transaction-import-file">CSV-Datei</label>
+                            <div class="custom-file">
+                                <input id="transaction-import-file" ref="importFile" type="file" accept=".csv,text/csv"
+                                    class="custom-file-input" required @change="updateImportFileName">
+                                <label for="transaction-import-file" class="custom-file-label text-truncate" data-browse="Auswählen">
+                                    {{ importFileName || 'Keine Datei ausgewählt' }}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 form-group">
+                            <button type="submit" class="btn btn-primary btn-block">{{ isImporting ? 'Import läuft …' : 'Importieren' }}</button>
+                        </div>
+                    </template>
+                </fieldset>
             </form>
+            <div v-if="importError" class="alert alert-danger" role="alert">{{ importError }}</div>
+            <div v-if="importResult" class="alert" :class="importResult.conflicts ? 'alert-warning' : 'alert-success'" role="status">
+                {{ importResult.created }} neu, {{ importResult.known }} bereits bekannt, {{ importResult.conflicts }} widersprüchlich.
+            </div>
         </div>
         <br />
         <div v-if="isLoading" class="p-5">
@@ -84,6 +106,8 @@
         props: [
             'accounts',
             'tags',
+            'importSources',
+            'importUrl',
         ],
 
         computed: {
@@ -92,7 +116,7 @@
                 return this.accounts[index];
             },
             hasBank() {
-                return (this.currentAccount.bank_company_id > 0);
+                return Boolean(this.currentAccount && this.currentAccount.bank_company_id > 0);
             }
         },
 
@@ -101,6 +125,11 @@
                 uri: '/buchungen',
                 items: [],
                 isLoading: true,
+                isImporting: false,
+                importProvider: Object.keys(this.importSources)[0],
+                importFileName: '',
+                importError: '',
+                importResult: null,
                 showFilter: true,
                 searchtext: '',
                 searchTimeout: null,
@@ -111,7 +140,7 @@
                     lastPage: 0,
                 },
                 filter: {
-                    accountId: this.accounts[0].id,
+                    accountId: this.accounts.length ? this.accounts[0].id : 0,
                     tags: [],
                 },
                 edit: {
@@ -141,6 +170,49 @@
         },
 
         methods: {
+            reloadFirstPage() {
+                if (this.page === 1) {
+                    this.fetch();
+                } else {
+                    this.page = 1;
+                }
+            },
+            updateImportFileName(event) {
+                const file = event.target.files[0];
+                this.importFileName = file ? file.name : '';
+            },
+            async importTransactions() {
+                const input = this.$refs.importFile;
+                const file = input && input.files[0];
+                if (!file || this.isImporting) {
+                    return;
+                }
+
+                const data = new FormData();
+                data.append('account_id', this.filter.accountId);
+                data.append('provider', this.importProvider);
+                data.append('statement', file);
+
+                this.isImporting = true;
+                this.importError = '';
+                this.importResult = null;
+                try {
+                    const response = await axios.post(this.importUrl, data, {
+                        headers: { Accept: 'application/json' },
+                    });
+                    this.importResult = response.data;
+                    input.value = '';
+                    this.importFileName = '';
+                    this.reloadFirstPage();
+                } catch (error) {
+                    const errors = error.response && error.response.data && error.response.data.errors;
+                    this.importError = errors
+                        ? Object.values(errors).map(messages => messages.join(' ')).join(' ')
+                        : 'Der Import konnte nicht abgeschlossen werden.';
+                } finally {
+                    this.isImporting = false;
+                }
+            },
             remove(index) {
                 this.items.splice(index, 1);
             },

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Transactions\Ingest\IngestManager;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\ServiceProvider;
@@ -40,6 +41,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
+        $this->app->singleton(IngestManager::class);
+
         LogViewer::auth(function ($request) {
             return $request->user() && in_array($request->user()->email, [
                     'daniel@rechnungspilot.de',

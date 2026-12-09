@@ -5,6 +5,7 @@ namespace App;
 use App\Company;
 use App\Traits\HasCompany;
 use App\Traits\HasTags;
+use App\Transactions\Enums\Classification;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Staudenmeir\EloquentJsonRelations\HasJsonRelationships;
@@ -19,10 +20,15 @@ class Transaction extends Model
 
     protected $casts = [
         'date' => 'date',
+        'classification' => Classification::class,
     ];
 
     protected $fillable = [
         'account_id',
+        'source_provider',
+        'external_id',
+        'source_type',
+        'currency',
         'amount',
         'company_id',
         'date',

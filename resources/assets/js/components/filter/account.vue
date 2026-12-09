@@ -15,7 +15,7 @@
 
         data () {
             return {
-                value: this.options[0].id,
+                value: this.options.length ? this.options[0].id : 0,
             };
         },
     };
