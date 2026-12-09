@@ -127,10 +127,9 @@ class Contact extends Model
         return (Arr::has($this->attributes, 'billing_address') && ! empty($this->attributes['billing_address']));
     }
 
-    public function getNameAttribute() {
-
-        return ($this->company ?: $this->lastname . ', ' . $this->firstname);
-
+    public function getNameAttribute()
+    {
+        return $this->getAttributeFromArray('company') ?: $this->lastname . ', ' . $this->firstname;
     }
 
     public function getPeoplePathAttribute() : string

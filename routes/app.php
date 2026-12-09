@@ -267,7 +267,7 @@ Route::middleware(['auth', 'company.locked'])->group(function () {
 
     // Firma
     Route::get('firma/edit', 'CompanyController@edit')->name('company.edit');
-    Route::put('firma/{company}', 'CompanyController@update');
+    Route::put('firma/{company}', 'CompanyController@update')->can('access-company', 'company');
 
     // Individuelle Felder
     Route::get('felder/{type}', 'CustomFields\CustomFieldController@index')->name('customfield.index');

@@ -24,6 +24,7 @@ abstract class TestCase extends BaseTestCase
 
         $this->user = factory(User::class)->create();
         $this->company = $this->user->company;
+        $this->user->companies()->attach($this->company->id);
 
         $this->company->setup();
     }

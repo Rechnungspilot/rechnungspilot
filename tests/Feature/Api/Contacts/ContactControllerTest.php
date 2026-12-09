@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api\Contacts;
 
+use App\Company;
 use PHPUnit\Framework\Attributes\Test;
 use App\Contacts\Contact;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -11,6 +12,25 @@ use Tests\TestCase;
 
 class ContactControllerTest extends TestCase
 {
+    #[Test]
+    public function it_forbids_creating_a_contact_for_a_company_without_membership()
+    {
+        $this->signIn();
+        $otherCompany = factory(Company::class)->create();
+        $email = 'new-contact@example.test';
+
+        $this->postJson(route('api.companies.contacts.store', $otherCompany), [
+            'firstname' => 'Vorname',
+            'lastname' => 'Nachname',
+            'email' => $email,
+            'address' => 'Musterstrasse 1',
+            'postcode' => '12345',
+            'city' => 'Musterstadt',
+        ])->assertForbidden();
+
+        $this->assertDatabaseMissing('contacts', ['email' => $email]);
+    }
+
     /**
      */
     #[Test]
@@ -50,7 +70,26 @@ class ContactControllerTest extends TestCase
             'city' => 'Musterstadt',
         ]);
 
-        $response->assertStatus(Response::HTTP_CREATED);
+        $response->assertStatus(Response::HTTP_CREATED)
+            ->assertJsonPath('company_id', $this->company->id)
+            ->assertJsonPath('company', 'Firma');
+    }
+
+    #[Test]
+    public function it_serializes_a_person_without_the_tenant_company()
+    {
+        $this->signIn();
+
+        $this->postJson(route('api.companies.contacts.store', $this->company), [
+            'firstname' => 'Vorname',
+            'lastname' => 'Nachname',
+            'email' => 'person@example.test',
+            'address' => 'Musterstrasse 1',
+            'postcode' => '12345',
+            'city' => 'Musterstadt',
+        ])->assertCreated()
+            ->assertJsonPath('name', 'Nachname, Vorname')
+            ->assertJsonMissingPath('company');
     }
 
     /**
