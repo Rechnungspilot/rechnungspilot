@@ -3,7 +3,7 @@
 @section('title', 'Buchungsregeln')
 
 @section('buttons')
-    <a href="{{ route('transactions.index') }}" class="btn btn-secondary btn-sm mr-2">Buchungen</a>
+    <a href="{{ route('transactions.index') }}" class="btn btn-secondary btn-sm mr-1">Buchungen</a>
     <a href="{{ route('transactions.rules.create') }}" class="btn btn-primary btn-sm">Regel anlegen</a>
 @endsection
 

@@ -210,8 +210,8 @@ Route::middleware(['auth', 'company.locked'])->group(function () {
         ->parameters(['regeln' => 'rule'])
         ->names('transactions.rules');
 
-    Route::post('buchungen/regeln/{rule}/treffer/{transaction}', 'Transactions\Rules\Transactions\ExpenseController@store')
-        ->name('transactions.rules.transactions.expenses.store');
+    Route::post('buchungen/regeln/{rule}/treffer/{transaction}', 'Transactions\Rules\Transactions\ReceiptController@store')
+        ->name('transactions.rules.transactions.receipts.store');
 
     Route::post('buchungen/import', 'Transactions\ImportController@store')
         ->middleware('can:viewAny,' . Transaction::class)

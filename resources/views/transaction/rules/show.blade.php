@@ -3,7 +3,7 @@
 @section('title', $rule->name . ' – Treffer')
 
 @section('buttons')
-    <a href="{{ route('transactions.rules.index') }}" class="btn btn-secondary btn-sm mr-2">Buchungsregeln</a>
+    <a href="{{ route('transactions.rules.index') }}" class="btn btn-secondary btn-sm mr-1">Buchungsregeln</a>
     <a href="{{ route('transactions.rules.edit', $rule) }}" class="btn btn-primary btn-sm">Regel bearbeiten</a>
 @endsection
 
@@ -56,10 +56,15 @@
                                 {{ number_format(($transaction->type === 'debit' ? -1 : 1) * $transaction->amount / 100, 2, ',', '.') }}
                                 {{ $transaction->currency ?? 'EUR' }}
                             </td>
-                            <td class="align-middle">{{ $match['status'] }}</td>
+                            <td class="align-middle">
+                                {{ $match['status'] }}
+                                @if ($candidate = $match['receipt'])
+                                    <a href="{{ $candidate->path }}" class="d-block">{{ $candidate->name ?: 'Beleg öffnen' }}</a>
+                                @endif
+                            </td>
                             <td class="align-middle text-right">
                                 @if ($match['action'])
-                                    <form method="POST" action="{{ route('transactions.rules.transactions.expenses.store', [$rule, $transaction]) }}">
+                                    <form method="POST" action="{{ route('transactions.rules.transactions.receipts.store', [$rule, $transaction]) }}">
                                         @csrf
                                         <button type="submit" class="btn btn-primary btn-sm">{{ $match['action'] }}</button>
                                     </form>

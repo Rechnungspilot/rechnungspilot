@@ -6,6 +6,8 @@ use App\Receipts\Expense;
 use App\Receipts\Statuses\Payment;
 use App\Transaction;
 use App\Transactions\Enums\Classification;
+use App\Transactions\Rules\Enums\Outcome;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -23,29 +25,30 @@ class Apply
                 ->where('company_id', $rule->company_id)
                 ->lockForUpdate()->firstOrFail();
 
-            if (!$this->matcher->matches($rule, $transaction) || $transaction->type !== 'debit' || $transaction->amount <= 0) {
+            if (!$this->matcher->matches($rule, $transaction)) {
                 throw ValidationException::withMessages([
-                    'transaction' => 'Diese Buchung passt nicht zu einer aktiven Ausgabenregel.',
+                    'transaction' => 'Diese Buchung passt nicht zu einer aktiven Buchungsregel.',
                 ]);
             }
 
-            if ($transaction->payments()->exists()) {
+            $assigned = $transaction->payments()->exists();
+            $receipts = $assigned ? collect() : $this->lockOpenReceipts($rule, $transaction);
+            $decision = Decision::forBooking($transaction, $receipts, $assigned);
+
+            if ($decision->outcome === Outcome::Assigned) {
                 return 'Diese Buchung ist bereits einem Beleg zugeordnet.';
             }
 
-            $expenses = $rule->openExpenses()->where('outstanding', $transaction->amount)
-                ->orderBy('id')->limit(2)->lockForUpdate()->get();
-            if ($expenses->count() > 1) {
-                throw ValidationException::withMessages([
-                    'transaction' => 'Es gibt mehrere passende Ausgaben. Die Zahlung wurde nicht zugeordnet.',
-                ]);
-            }
-
             $amount = $transaction->amount / 100;
-            $created = $expenses->isEmpty();
-            $expense = $expenses->first() ?? $this->createExpense($rule, $transaction, $amount);
+            $receipt = match ($decision->outcome) {
+                Outcome::AssignPayment => $decision->receipt,
+                Outcome::CreateExpense => $this->createExpense($rule, $transaction, $amount),
+                default => throw ValidationException::withMessages([
+                    'transaction' => $decision->label($transaction->type).'.',
+                ]),
+            };
 
-            (new Payment())->associate($expense, [
+            (new Payment())->associate($receipt, [
                 'transaction_id' => $transaction->id,
                 'account_id' => $transaction->account_id,
                 'date' => $transaction->date,
@@ -58,8 +61,20 @@ class Apply
             $rule->last_executed_at = now();
             $rule->save();
 
-            return $created ? 'Bezahlte Ausgabe angelegt.' : 'Zahlung der vorhandenen Ausgabe zugeordnet.';
+            return $decision->outcome === Outcome::CreateExpense
+                ? 'Bezahlte Ausgabe angelegt.'
+                : 'Zahlung dem vorhandenen Beleg zugeordnet.';
         });
+    }
+
+    private function lockOpenReceipts(Rule $rule, Transaction $transaction): Collection
+    {
+        $query = $rule->openReceipts();
+        if ($transaction->type === 'debit') {
+            $query->where('outstanding', $transaction->amount)->limit(2);
+        }
+
+        return $query->orderBy('id')->lockForUpdate()->get();
     }
 
     private function createExpense(Rule $rule, Transaction $transaction, float $amount): Expense

@@ -5,6 +5,7 @@ namespace App\Transactions\Rules;
 use App\Contacts\Contact;
 use App\Item;
 use App\Receipts\Expense;
+use App\Receipts\Invoice;
 use App\Traits\HasCompany;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -52,11 +53,14 @@ class Rule extends Model
             ->where('company_id', $this->company_id);
     }
 
-    public function openExpenses(): Builder
+    public function openReceipts(): Builder
     {
-        return Expense::where('company_id', $this->company_id)
+        $query = $this->direction === 'credit'
+            ? Invoice::query()->outstanding()
+            : Expense::whereHas('items', fn ($query) => $query->where('item_id', $this->item_id));
+
+        return $query->where('company_id', $this->company_id)
             ->where('contact_id', $this->contact_id)
-            ->where('outstanding', '>', 0)
-            ->whereHas('items', fn ($query) => $query->where('item_id', $this->item_id));
+            ->where('outstanding', '>', 0);
     }
 }

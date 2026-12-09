@@ -8,7 +8,7 @@ use App\Transactions\Rules\Apply;
 use App\Transactions\Rules\Rule;
 use Illuminate\Http\Request;
 
-class ExpenseController extends Controller
+class ReceiptController extends Controller
 {
     public function store(Request $request, Rule $rule, Transaction $transaction, Apply $apply)
     {
