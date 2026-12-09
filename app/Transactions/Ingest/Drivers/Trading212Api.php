@@ -2,6 +2,7 @@
 
 namespace App\Transactions\Ingest\Drivers;
 
+use App\Http\Integrations\Trading212\History\Transactions\Enums\Type;
 use App\Http\Integrations\Trading212\History\Transactions\IndexRequest;
 use App\Transactions\Ingest\Contracts\TransactionSource;
 use DateTimeImmutable;
@@ -84,7 +85,7 @@ class Trading212Api implements TransactionSource
             'date' => (new DateTimeImmutable($dateTime))->format('Y-m-d'),
             'amount' => (int) $cents,
             'type' => $amount < 0 ? 'debit' : 'credit',
-            'reference' => $reference,
+            'reference' => Type::tryFrom($type)?->label() ?? $type,
             'text' => $type,
             'name' => 'Trading 212',
         ];
